@@ -139,6 +139,6 @@
       "python main.py sellerdefense 可以运行",
       "python main.py all 可以运行所有爬虫"
     ],
-    "passes": false
+    "passes": true
   }
 ]
