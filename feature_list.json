@@ -1,0 +1,86 @@
+[
+  {
+    "id": 1,
+    "category": "infrastructure",
+    "description": "项目骨架：pyproject.toml, 目录结构, 依赖安装",
+    "steps": ["pyproject.toml存在并包含scrapling依赖", "scrapers/目录存在", "models/目录存在", "db/目录存在", "tests/目录存在"],
+    "passes": false
+  },
+  {
+    "id": 2,
+    "category": "infrastructure",
+    "description": "SQLite数据库模型与初始化：tro_cases表",
+    "steps": ["db/database.py存在", "models/case.py定义TROCase数据类", "可以创建表并插入/查询记录"],
+    "passes": false
+  },
+  {
+    "id": 3,
+    "category": "infrastructure",
+    "description": "基础爬虫抽象类BaseScraper",
+    "steps": ["scrapers/base.py存在", "BaseScraper定义fetch_list/fetch_detail/parse_list/parse_detail接口", "子类可以继承并实现"],
+    "passes": false
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "sellerdefense.cn 爬虫：列表页+详情页",
+    "steps": ["scrapers/sellerdefense.py存在", "能抓取案件列表", "能解析案件标题、日期、链接", "冒烟测试通过并记录5条样例"],
+    "passes": false
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "saibeiip (tro.saibeiip.com) 爬虫",
+    "steps": ["scrapers/saibeiip.py存在", "能抓取案件列表", "能解析案件号、品牌、原告、律所", "冒烟测试通过并记录5条样例"],
+    "passes": false
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "maijiazhichi (case.maijiazhichi.com) 爬虫",
+    "steps": ["scrapers/maijiazhichi.py存在", "能抓取案件列表", "能解析案件号、法院、案件类型", "冒烟测试通过并记录5条样例"],
+    "passes": false
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "123tro.com 爬虫",
+    "steps": ["scrapers/tro123.py存在", "能抓取案件列表", "能解析案件号、标题", "冒烟测试通过并记录5条样例"],
+    "passes": false
+  },
+  {
+    "id": 8,
+    "category": "functional",
+    "description": "61tro.com 爬虫",
+    "steps": ["scrapers/tro61.py存在", "能抓取案件列表", "能解析案件号、标题、日期、法院、品牌", "冒烟测试通过并记录5条样例"],
+    "passes": false
+  },
+  {
+    "id": 9,
+    "category": "functional",
+    "description": "qqdip.com 爬虫",
+    "steps": ["scrapers/qqdip.py存在", "能抓取文章列表", "能解析案件号、标题、日期", "冒烟测试通过并记录5条样例"],
+    "passes": false
+  },
+  {
+    "id": 10,
+    "category": "functional",
+    "description": "ipsebe.com 爬虫",
+    "steps": ["scrapers/ipsebe.py存在", "能抓取案件列表", "能解析案件信息", "冒烟测试通过并记录5条样例"],
+    "passes": false
+  },
+  {
+    "id": 11,
+    "category": "functional",
+    "description": "maijiaxingqiu.com 爬虫",
+    "steps": ["scrapers/maijiaxingqiu.py存在", "能抓取案件列表表格", "能解析日期、案件号、品牌、原告、律所、州", "冒烟测试通过并记录5条样例"],
+    "passes": false
+  },
+  {
+    "id": 12,
+    "category": "functional",
+    "description": "CLI入口：可以按站点名运行爬虫",
+    "steps": ["main.py存在", "python main.py sellerdefense 可以运行", "python main.py all 可以运行所有爬虫"],
+    "passes": false
+  }
+]
