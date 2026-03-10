@@ -1,0 +1,23 @@
+[
+  {
+    "id": "F-001",
+    "priority": "P0",
+    "category": "functional",
+    "description": "Harden canonical case-number dedupe, party cleaning, and batch scraper fault tolerance",
+    "steps": [
+      "Baseline current tests and runtime behavior",
+      "Implement normalization and conflict-key changes",
+      "Add resilient scraper error handling",
+      "Verify with automated tests and batch-run evidence"
+    ],
+    "passes": true,
+    "evidence": [
+      ".agent/evidence/unittest.log",
+      ".agent/evidence/main_all_smoke.log",
+      ".agent/evidence/db_counts.txt",
+      ".agent/evidence/db_duplicate_count.txt"
+    ],
+    "notes": "Canonical case-number normalization now deduplicates across sources, law firms are normalized through cleaning_engine, and scraper/main failures log errors without aborting the batch run.",
+    "last_verified_at": "2026-03-10T17:12:00Z"
+  }
+]

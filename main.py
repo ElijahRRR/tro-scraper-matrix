@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
+import logging
 import sys
+
 from scrapers.sellerdefense import SellerDefenseScraper
 from scrapers.saibeiip import SaibeiipScraper
 from scrapers.maijiazhichi import MaijiazhichiScraper
@@ -8,6 +10,8 @@ from scrapers.tro61 import Tro61Scraper
 from scrapers.qqdip import QqdipScraper
 from scrapers.ipsebe import IpsebeScraper
 from scrapers.maijiaxingqiu import MaijiaxingqiuScraper
+
+LOGGER = logging.getLogger(__name__)
 
 SCRAPERS = {
     "sellerdefense": SellerDefenseScraper,
@@ -22,6 +26,10 @@ SCRAPERS = {
 
 
 def main():
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(levelname)s [%(name)s] %(message)s",
+    )
     args = sys.argv[1:]
     if not args or args[0] in ("-h", "--help"):
         print("Usage: python main.py <site|all> [--pages N]")
@@ -47,8 +55,12 @@ def main():
         print(f"\n{'='*60}")
         print(f"Scraping: {name}")
         print(f"{'='*60}")
-        with SCRAPERS[name]() as scraper:
-            scraper.run(max_pages=max_pages, save=True)
+        try:
+            with SCRAPERS[name]() as scraper:
+                scraper.run(max_pages=max_pages, save=True)
+        except Exception:
+            LOGGER.error("Scraper %s aborted with an unhandled exception", name, exc_info=True)
+            continue
 
 
 if __name__ == "__main__":

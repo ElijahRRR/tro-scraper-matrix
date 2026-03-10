@@ -1,0 +1,20 @@
+test_init_db_migrates_legacy_composite_uniqueness (test_hardening.DatabaseHardeningTests.test_init_db_migrates_legacy_composite_uniqueness) ... ok
+test_upsert_case_deduplicates_across_sources (test_hardening.DatabaseHardeningTests.test_upsert_case_deduplicates_across_sources) ... ok
+test_normalize_case_number_infers_year_from_filing_date (test_hardening.NormalizationTests.test_normalize_case_number_infers_year_from_filing_date) ... ok
+test_normalize_case_number_variants (test_hardening.NormalizationTests.test_normalize_case_number_variants) ... ok
+test_normalize_law_firm_aliases (test_hardening.NormalizationTests.test_normalize_law_firm_aliases) ... ok
+test_base_scraper_run_logs_and_stops_on_page_error (test_hardening.ScraperResilienceTests.test_base_scraper_run_logs_and_stops_on_page_error) ... ok
+test_main_continues_after_scraper_failure (test_hardening.ScraperResilienceTests.test_main_continues_after_scraper_failure) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.051s
+
+OK
+
+============================================================
+Scraping: broken
+============================================================
+
+============================================================
+Scraping: ok
+============================================================

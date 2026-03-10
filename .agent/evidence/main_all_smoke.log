@@ -1,0 +1,65 @@
+INFO [scraper.sellerdefense] Scraping page 1
+INFO [httpx] HTTP Request: GET https://sellerdefense.cn/allcase2026/ "HTTP/1.1 200 OK"
+INFO [scraper.sellerdefense] Got 576 cases from page 1
+INFO [scraper.sellerdefense] Total: 576 cases
+INFO [scraper.saibeiip] Scraping page 1
+INFO [httpx] HTTP Request: GET https://tro.saibeiip.com/api/tro/o-api/v1/troCase/pageList?page=1&pageSize=20 "HTTP/1.1 200 OK"
+INFO [scraper.saibeiip] Got 20 cases from page 1
+INFO [scraper.saibeiip] Total: 20 cases
+INFO [scraper.maijiazhichi] Scraping page 1
+INFO [httpx] HTTP Request: GET https://case.maijiazhichi.com/trolist "HTTP/1.1 301 Moved Permanently"
+INFO [httpx] HTTP Request: GET https://worldtro.com/tro/ "HTTP/1.1 200 OK"
+INFO [scraper.maijiazhichi] Got 500 cases from page 1
+INFO [scraper.maijiazhichi] Total: 500 cases
+INFO [scraper.123tro] Scraping page 1
+INFO [httpx] HTTP Request: GET https://www.123tro.com/caseList?pageNo=1&pageSize=20 "HTTP/1.1 200 OK"
+INFO [scraper.123tro] Got 20 cases from page 1
+INFO [scraper.123tro] Total: 20 cases
+INFO [scraper.61tro] Scraping page 1
+INFO [httpx] HTTP Request: GET https://61tro.com "HTTP/1.1 200 OK"
+INFO [scraper.61tro] Got 20 cases from page 1
+INFO [scraper.61tro] Total: 20 cases
+INFO [scraper.qqdip] Scraping page 1
+INFO [httpx] HTTP Request: GET https://www.qqdip.com/article/xinwenzixun.html "HTTP/1.1 200 OK"
+INFO [scraper.qqdip] Got 16 cases from page 1
+INFO [scraper.qqdip] Total: 16 cases
+INFO [scraper.ipsebe] Scraping page 1
+INFO [httpx] HTTP Request: POST https://tro.ipsebe.com//api/TroSearch/troContentSearchList "HTTP/1.1 200 OK"
+INFO [scraper.ipsebe] Got 8 cases from page 1
+INFO [scraper.ipsebe] Total: 8 cases
+INFO [scraper.maijiaxingqiu] Scraping page 1
+INFO [httpx] HTTP Request: GET https://www.maijiaxingqiu.com/tro-case-lists/2026/ "HTTP/1.1 200 OK"
+INFO [scraper.maijiaxingqiu] Got 40 cases from page 1
+INFO [scraper.maijiaxingqiu] Total: 40 cases
+
+============================================================
+Scraping: sellerdefense
+============================================================
+
+============================================================
+Scraping: saibeiip
+============================================================
+
+============================================================
+Scraping: maijiazhichi
+============================================================
+
+============================================================
+Scraping: 123tro
+============================================================
+
+============================================================
+Scraping: 61tro
+============================================================
+
+============================================================
+Scraping: qqdip
+============================================================
+
+============================================================
+Scraping: ipsebe
+============================================================
+
+============================================================
+Scraping: maijiaxingqiu
+============================================================

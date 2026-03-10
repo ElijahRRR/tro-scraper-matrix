@@ -13,7 +13,7 @@ class SaibeiipScraper(BaseScraper):
             params={"page": page, "pageSize": 20},
         )
         if resp.get("code") != 0:
-            print(f"[{self.name}] API error: {resp.get('msg')}")
+            self.logger.error("API error: %s", resp.get("msg"))
             return []
         items = resp["data"]["list"]
         cases = []

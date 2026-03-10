@@ -14,7 +14,7 @@ class IpsebeScraper(BaseScraper):
             json_data={"page": page, "pageSize": 20},
         )
         if resp.get("code") != 0:
-            print(f"[{self.name}] API error: {resp}")
+            self.logger.error("API error response: %s", resp)
             return []
         items = resp["data"]["list"]
         cases = []

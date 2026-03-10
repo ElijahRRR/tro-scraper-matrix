@@ -1,10 +1,14 @@
-import re
+from __future__ import annotations
+
+import logging
 import time
 import httpx
 from abc import ABC, abstractmethod
+from pathlib import Path
+
 from scrapling.parser import Adaptor
-from models.case import TROCase
-from db.database import upsert_case, init_db
+from db.database import DB_PATH, init_db, upsert_case
+from models.case import TROCase, normalize_case_number
 
 
 class BaseScraper(ABC):
@@ -18,8 +22,10 @@ class BaseScraper(ABC):
     }
     delay: float = 1.0
 
-    def __init__(self):
-        init_db()
+    def __init__(self, db_path: Path = DB_PATH):
+        self.db_path = db_path
+        init_db(self.db_path)
+        self.logger = logging.getLogger(f"scraper.{self.name}")
         self.client = httpx.Client(
             headers=self.headers,
             timeout=30.0,
@@ -27,19 +33,31 @@ class BaseScraper(ABC):
         )
 
     def fetch_page(self, url: str) -> Adaptor:
-        resp = self.client.get(url)
-        resp.raise_for_status()
-        return Adaptor(resp.text, url=url)
+        try:
+            resp = self.client.get(url)
+            resp.raise_for_status()
+            return Adaptor(resp.text, url=url)
+        except Exception as exc:
+            self.logger.error("Failed to fetch page %s: %s", url, exc)
+            raise
 
     def fetch_json(self, url: str, **kwargs) -> dict:
-        resp = self.client.get(url, **kwargs)
-        resp.raise_for_status()
-        return resp.json()
+        try:
+            resp = self.client.get(url, **kwargs)
+            resp.raise_for_status()
+            return resp.json()
+        except Exception as exc:
+            self.logger.error("Failed to fetch JSON %s: %s", url, exc)
+            raise
 
     def post_json(self, url: str, data: dict = None, json_data: dict = None) -> dict:
-        resp = self.client.post(url, data=data, json=json_data)
-        resp.raise_for_status()
-        return resp.json()
+        try:
+            resp = self.client.post(url, data=data, json=json_data)
+            resp.raise_for_status()
+            return resp.json()
+        except Exception as exc:
+            self.logger.error("Failed to POST JSON %s: %s", url, exc)
+            raise
 
     @abstractmethod
     def scrape_list(self, page: int = 1) -> list[TROCase]:
@@ -53,27 +71,32 @@ class BaseScraper(ABC):
     def run(self, max_pages: int = 1, save: bool = True) -> list[TROCase]:
         all_cases = []
         for p in range(1, max_pages + 1):
-            print(f"[{self.name}] Scraping page {p}...")
-            cases = self.scrape_list(page=p)
+            self.logger.info("Scraping page %s", p)
+            try:
+                cases = self.scrape_list(page=p)
+            except Exception:
+                self.logger.error("Failed to scrape page %s", p, exc_info=True)
+                break
             if not cases:
-                print(f"[{self.name}] No cases on page {p}, stopping.")
+                self.logger.info("No cases on page %s, stopping", p)
                 break
             for c in cases:
                 if save:
-                    upsert_case(c)
+                    try:
+                        upsert_case(c, db_path=self.db_path)
+                    except Exception:
+                        self.logger.error("Failed to persist case %s", c.case_number, exc_info=True)
+                        continue
                 all_cases.append(c)
-            print(f"[{self.name}] Got {len(cases)} cases from page {p}")
+            self.logger.info("Got %s cases from page %s", len(cases), p)
             if p < max_pages:
                 time.sleep(self.delay)
-        print(f"[{self.name}] Total: {len(all_cases)} cases")
+        self.logger.info("Total: %s cases", len(all_cases))
         return all_cases
 
     @staticmethod
-    def extract_case_number(text: str) -> str:
-        m = re.search(r'(\d{2,4})[- ]?cv[- ]?(\d+)', text, re.IGNORECASE)
-        if m:
-            return f"{m.group(1)}-cv-{m.group(2).zfill(5)}"
-        return text.strip()
+    def extract_case_number(text: str, *, filing_date: str | None = None, title: str | None = None) -> str:
+        return normalize_case_number(text, filing_date=filing_date, title=title)
 
     def close(self):
         self.client.close()

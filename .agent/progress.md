@@ -1,0 +1,65 @@
+### Session: 2026-03-10T17:02:27Z
+- Target item id: INIT
+- Objective: Initialize infinite-run harness artifacts
+- Baseline status: initialized
+- Work performed:
+  - Created required .agent files
+- Verification commands:
+  - ls -la .agent
+- Verification result:
+  - pass
+- Evidence paths:
+  - .agent/evidence/
+- Files changed:
+  - .agent/task.md
+  - .agent/progress.md
+  - .agent/handoff.md
+- Blockers:
+  - none
+- Next action:
+  - Run baseline verification and select highest-priority objective
+
+### Session: 2026-03-10T17:12:00Z
+- Target item id: F-001
+- Objective: Harden canonical case-number dedupe, entity cleaning, and scraper fault tolerance
+- Baseline status:
+  - `.venv/bin/python -m pytest -q` failed because `pytest` was not installed
+  - `.venv/bin/python main.py --help` passed
+- Work performed:
+  - Added `normalize_case_number` with year expansion, sequence zero-padding, and year inference from filing date/title
+  - Added `cleaning_engine.py` with `normalize_law_firm`, `normalize_plaintiff`, and shared text normalization
+  - Migrated SQLite uniqueness from `(source, case_number)` to canonical `case_number`, with legacy table migration and source provenance merged into `extra.sources`
+  - Hardened `BaseScraper.run` and `main.py` to log errors and continue batch execution
+  - Added regression tests covering normalization, DB migration/dedupe, and scraper/main resilience
+- Verification commands:
+  - `.venv/bin/python -m unittest discover -s tests -v`
+  - `python3 -m py_compile cleaning_engine.py models/case.py db/database.py scrapers/base.py scrapers/saibeiip.py scrapers/ipsebe.py main.py tests/test_hardening.py`
+  - `.venv/bin/python main.py all`
+  - `sqlite3 tro_cases.db "select count(*) as total_cases, count(distinct case_number) as distinct_case_numbers from tro_cases;"`
+  - `sqlite3 tro_cases.db "select count(*) from (select case_number from tro_cases group by case_number having count(*) > 1);"`
+- Verification result:
+  - pass
+  - unit tests: 7/7 passed
+  - smoke run: all 8 scrapers completed successfully for page 1
+  - DB state after migration and smoke run: 590 total rows, 590 distinct canonical case numbers, 0 duplicate case numbers
+- Evidence paths:
+  - .agent/evidence/unittest.log
+  - .agent/evidence/main_all_smoke.log
+  - .agent/evidence/db_counts.txt
+  - .agent/evidence/db_duplicate_count.txt
+- Files changed:
+  - .agent/task.md
+  - .agent/feature_list.json
+  - .agent/handoff.md
+  - cleaning_engine.py
+  - models/case.py
+  - db/database.py
+  - scrapers/base.py
+  - scrapers/saibeiip.py
+  - scrapers/ipsebe.py
+  - main.py
+  - tests/test_hardening.py
+- Blockers:
+  - none
+- Next action:
+  - Review diff and create a git commit for F-001
