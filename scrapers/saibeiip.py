@@ -20,7 +20,7 @@ class SaibeiipScraper(BaseScraper):
     api_url = "/api/tro/o-api/v1/troCase/pageList"
 
     # requestId cookie from manual captcha verification (required for page 11+)
-    REQUEST_ID = "7FDA6F7B7312409D8BE90B676F198B07"
+    REQUEST_ID = "7C9850C51DB74B90B7EE0EC2867EC43B"
 
     delay = 3.0  # saibeiip rate-limits at ~60 pages with 1.5s delay
 
