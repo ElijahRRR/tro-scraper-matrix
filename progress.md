@@ -1,21 +1,16 @@
 # Project Progress
 
 ## Current Status
-- Total: 12 features
-- Passing: 12 / 12 (100%)
-- Status: COMPLETE
+- Total: 20 features
+- Passing: 0 / 20 (0%)
+- Current: Working on feature #1
 
 ## Session Log
-### Session 1 - 2026-03-11
-- Completed: feature #1 (project skeleton), #2 (database), #3 (BaseScraper)
-- Completed: feature #4 (sellerdefense - 576 cases from table parser)
-- Completed: feature #5 (saibeiip - 20 cases from open API)
-- Completed: feature #6 (maijiazhichi - 500 cases from trolist table)
-- Completed: feature #7 (123tro - 20 cases from Nuxt SSR payload)
-- Completed: feature #8 (61tro - 20 cases from HTML bid elements)
-- Completed: feature #9 (qqdip - 16 articles from news list)
-- Completed: feature #10 (ipsebe - 8 articles from POST API)
-- Completed: feature #11 (maijiaxingqiu - 40 cases from table parser)
-- Completed: feature #12 (CLI entry point)
-- All 8 scrapers smoke tested successfully
-- Total cases collected in single run: 1,200+
+### Session 1 - 2026-03-11 (Original Build)
+- Completed: All 12 original features (v1 prototype)
+- Issues: scrapling dependency, no image collection, incorrect URLs, missing HTMX pagination
+
+### Session 2 - 2026-03-20 (Full Refactoring)
+- Scope: Complete rewrite based on browser research of all 8 sites
+- Key changes: BS4 replaces scrapling, lthttp proxy, worldtro replaces maijiazhichi, ipsebe case table API (8944 vs 190), HTMX pagination for maijiaxingqiu, image collection, local brand cleaning (no LLM)
+- Starting: feature #1

@@ -2,143 +2,240 @@
   {
     "id": 1,
     "category": "infrastructure",
-    "description": "项目骨架：pyproject.toml, 目录结构, 依赖安装",
+    "description": "更新项目依赖和配置：pyproject.toml换BS4+httpx，新建config.py集中管理代理/路径",
     "steps": [
-      "pyproject.toml存在并包含scrapling依赖",
-      "scrapers/目录存在",
-      "models/目录存在",
-      "db/目录存在",
-      "tests/目录存在"
+      "pyproject.toml包含httpx、beautifulsoup4、lxml、openpyxl依赖",
+      "config.py存在并定义PROXY_URL、DB_PATH、IMAGES_DIR",
+      ".gitignore包含images/、*.xlsx、*.log"
     ],
-    "passes": true
+    "passes": false
   },
   {
     "id": 2,
     "category": "infrastructure",
-    "description": "SQLite数据库模型与初始化：tro_cases表",
+    "description": "BaseScraper改用BS4+httpx+lthttp代理，去除scrapling依赖",
     "steps": [
-      "db/database.py存在",
-      "models/case.py定义TROCase数据类",
-      "可以创建表并插入/查询记录"
+      "scrapers/base.py不再import scrapling",
+      "fetch_page()返回BeautifulSoup对象",
+      "httpx client配置了lthttp隧道代理",
+      "新增fetch_html_fragment()方法用于HTMX分页"
     ],
-    "passes": true
+    "passes": false
   },
   {
     "id": 3,
     "category": "infrastructure",
-    "description": "基础爬虫抽象类BaseScraper",
+    "description": "数据库schema扩展：新增case_type/trademarks/product_categories字段+trademark_images表",
     "steps": [
-      "scrapers/base.py存在",
-      "BaseScraper定义fetch_list/fetch_detail/parse_list/parse_detail接口",
-      "子类可以继承并实现"
+      "tro_cases表包含case_type、trademarks、product_categories列",
+      "trademark_images表已创建含image_type、image_url、local_path等字段",
+      "upsert_image()函数可用",
+      "向后兼容旧数据库（自动迁移）"
     ],
-    "passes": true
+    "passes": false
   },
   {
     "id": 4,
-    "category": "functional",
-    "description": "sellerdefense.cn 爬虫：列表页+详情页",
+    "category": "infrastructure",
+    "description": "TROCase数据模型扩展：新增case_type、trademarks、product_categories字段",
     "steps": [
-      "scrapers/sellerdefense.py存在",
-      "能抓取案件列表",
-      "能解析案件标题、日期、链接",
-      "冒烟测试通过并记录5条样例"
+      "models/case.py TROCase包含case_type字段",
+      "models/case.py TROCase包含trademarks列表字段",
+      "models/case.py TROCase包含product_categories列表字段",
+      "案件号标准化覆盖1:26-cv-03075等带区号格式"
     ],
-    "passes": true
+    "passes": false
   },
   {
     "id": 5,
     "category": "functional",
-    "description": "saibeiip (tro.saibeiip.com) 爬虫",
+    "description": "sellerdefense.cn爬虫重写：BS4解析HTML表格，按年分页",
     "steps": [
-      "scrapers/saibeiip.py存在",
-      "能抓取案件列表",
-      "能解析案件号、品牌、原告、律所",
-      "冒烟测试通过并记录5条样例"
+      "scrapers/sellerdefense.py使用BS4解析",
+      "能抓取/allcase2026/页面并解析表格",
+      "提取起诉时间、案件号、州、律所、品牌",
+      "冒烟测试通过并正确提取5条样例"
     ],
-    "passes": true
+    "passes": false
   },
   {
     "id": 6,
     "category": "functional",
-    "description": "maijiazhichi (case.maijiazhichi.com) 爬虫",
+    "description": "saibeiip.com爬虫重写：REST API分页，提取26+字段",
     "steps": [
-      "scrapers/maijiazhichi.py存在",
-      "能抓取案件列表",
-      "能解析案件号、法院、案件类型",
-      "冒烟测试通过并记录5条样例"
+      "scrapers/saibeiip.py调用/api/tro/o-api/v1/troCase/pageList",
+      "提取caseNoFormat、dateFiled、plaintiff、lawFirms、brand、court、judge等字段",
+      "case_type从natureOfSuit提取",
+      "冒烟测试通过并正确提取5条样例"
     ],
-    "passes": true
+    "passes": false
   },
   {
     "id": 7,
     "category": "functional",
-    "description": "123tro.com 爬虫",
+    "description": "worldtro.com爬虫重写：替换旧maijiazhichi域名，BS4解析7列表格",
     "steps": [
-      "scrapers/tro123.py存在",
-      "能抓取案件列表",
-      "能解析案件号、标题",
-      "冒烟测试通过并记录5条样例"
+      "scrapers/worldtro.py存在（重命名自maijiazhichi.py）",
+      "base_url指向https://worldtro.com",
+      "解析日期、案件号、原告、州、律所、品牌、类型",
+      "冒烟测试通过并正确提取5条样例"
     ],
-    "passes": true
+    "passes": false
   },
   {
     "id": 8,
     "category": "functional",
-    "description": "61tro.com 爬虫",
+    "description": "123tro.com爬虫重写：Nuxt SSR解析，列表页免登录",
     "steps": [
-      "scrapers/tro61.py存在",
-      "能抓取案件列表",
-      "能解析案件号、标题、日期、法院、品牌",
-      "冒烟测试通过并记录5条样例"
+      "scrapers/tro123.py能解析caseList页面",
+      "提取案件号、原告律所、原告、品牌",
+      "详情页跳过（需登录）",
+      "冒烟测试通过并正确提取5条样例"
     ],
-    "passes": true
+    "passes": false
   },
   {
     "id": 9,
     "category": "functional",
-    "description": "qqdip.com 爬虫",
+    "description": "61tro.com爬虫重写：卡片列表+详情页（免登录），填补原告/律所空字段",
     "steps": [
-      "scrapers/qqdip.py存在",
-      "能抓取文章列表",
-      "能解析案件号、标题、日期",
-      "冒烟测试通过并记录5条样例"
+      "scrapers/tro61.py BS4解析卡片列表",
+      "能抓取/detail/{id}.html详情页提取完整案件信息",
+      "详情页提取原告、律所、案件进程",
+      "冒烟测试通过并正确提取5条样例"
     ],
-    "passes": true
+    "passes": false
   },
   {
     "id": 10,
     "category": "functional",
-    "description": "ipsebe.com 爬虫",
+    "description": "qqdip.com爬虫重写：文章列表+详情页深度提取案件信息和品牌数据",
     "steps": [
-      "scrapers/ipsebe.py存在",
-      "能抓取案件列表",
-      "能解析案件信息",
-      "冒烟测试通过并记录5条样例"
+      "scrapers/qqdip.py BS4解析文章列表",
+      "详情页提取结构化案件信息块（案件号、品牌原告、起诉类型、日期、律所）",
+      "从正文提取涉案商标名和产品类目",
+      "冒烟测试通过并正确提取5条样例"
     ],
-    "passes": true
+    "passes": false
   },
   {
     "id": 11,
     "category": "functional",
-    "description": "maijiaxingqiu.com 爬虫",
+    "description": "ipsebe.com爬虫重写：案件表格API(8944条)+品牌详情API(getBrand)",
     "steps": [
-      "scrapers/maijiaxingqiu.py存在",
-      "能抓取案件列表表格",
-      "能解析日期、案件号、品牌、原告、律所、州",
-      "冒烟测试通过并记录5条样例"
+      "scrapers/ipsebe.py调用案件列表API获取8944条案件",
+      "调用POST /api/TroSearch/getBrand获取品牌详情",
+      "提取涉案知识产权名称、权利类型、原告简介",
+      "冒烟测试通过并正确提取5条样例"
     ],
-    "passes": true
+    "passes": false
   },
   {
     "id": 12,
     "category": "functional",
-    "description": "CLI入口：可以按站点名运行爬虫",
+    "description": "maijiaxingqiu.com爬虫重写：HTMX无限滚动分页，GET ?page=N获取所有数据",
     "steps": [
-      "main.py存在",
-      "python main.py sellerdefense 可以运行",
-      "python main.py all 可以运行所有爬虫"
+      "scrapers/maijiaxingqiu.py使用HTMX分页GET ?page=N",
+      "解析HTML片段中的表格行",
+      "支持多年份遍历（2022-2026）",
+      "冒烟测试通过并正确提取5条样例"
     ],
-    "passes": true
+    "passes": false
+  },
+  {
+    "id": 13,
+    "category": "functional",
+    "description": "品牌清洗引擎：本地规则引擎替换LLM清洗（删除llm_cleaner.py）",
+    "steps": [
+      "cleaning_engine.py包含normalize_brand()函数",
+      "去除中文描述、公司后缀、法律术语",
+      "品牌别名映射表覆盖30+常见品牌",
+      "llm_cleaner.py和run_fast_clean.py已删除"
+    ],
+    "passes": false
+  },
+  {
+    "id": 14,
+    "category": "functional",
+    "description": "法院/州标准化：中文法院名→英文缩写，州自动提取",
+    "steps": [
+      "cleaning_engine.py包含normalize_court()和normalize_state()",
+      "伊利诺伊州北区法院→Northern District of Illinois / IL",
+      "佛罗里达州南区法院→Southern District of Florida / FL",
+      "覆盖10+常见法院"
+    ],
+    "passes": false
+  },
+  {
+    "id": 15,
+    "category": "functional",
+    "description": "图片下载基础设施：下载商标Logo/版权作品/产品示例到本地",
+    "steps": [
+      "scrapers/image_downloader.py存在",
+      "download_image()函数可下载图片到images/目录",
+      "自动创建images/{source}/{case_number}/目录结构",
+      "写入trademark_images数据库表"
+    ],
+    "passes": false
+  },
+  {
+    "id": 16,
+    "category": "functional",
+    "description": "ipsebe图片采集：商标Logo从getBrand API和trofile.ipsebe.com下载",
+    "steps": [
+      "从getBrand响应中提取图片fileId",
+      "从trofile.ipsebe.com/api/file/cateOssFile下载图片",
+      "保存到images/ipsebe/目录",
+      "至少成功下载3张商标图片"
+    ],
+    "passes": false
+  },
+  {
+    "id": 17,
+    "category": "functional",
+    "description": "qqdip+maijiaxingqiu图片采集：版权作品图和品牌商标图",
+    "steps": [
+      "qqdip文章详情页中的版权作品图片可下载",
+      "maijiaxingqiu品牌详情页中的商标Logo图片可下载",
+      "图片保存到对应images/子目录",
+      "至少成功下载3张图片"
+    ],
+    "passes": false
+  },
+  {
+    "id": 18,
+    "category": "functional",
+    "description": "Excel导出增强：包含新字段+商标图片表",
+    "steps": [
+      "export_excel.py输出包含case_type、trademarks、product_categories列",
+      "第二个sheet包含trademark_images数据",
+      "列宽自适应",
+      "成功导出tro_cases_full.xlsx"
+    ],
+    "passes": false
+  },
+  {
+    "id": 19,
+    "category": "functional",
+    "description": "CLI增强：支持--full/--images/--clean/--export参数",
+    "steps": [
+      "python main.py all --full可全量爬取所有分页",
+      "python main.py all --images可下载图片",
+      "python main.py --clean可运行清洗引擎",
+      "python main.py --export可导出Excel"
+    ],
+    "passes": false
+  },
+  {
+    "id": 20,
+    "category": "functional",
+    "description": "端到端验证：所有爬虫冒烟测试通过，数据质量检查",
+    "steps": [
+      "8个爬虫全部可独立运行并返回数据",
+      "案件号全部为YYYY-cv-NNNNN标准格式",
+      "品牌字段经过清洗无中文描述残留",
+      "图片下载目录中有实际图片文件"
+    ],
+    "passes": false
   }
 ]
