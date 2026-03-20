@@ -12,6 +12,7 @@ class MaijiaxingqiuScraper(BaseScraper):
         2025: "/tro-case-lists/2025/",
         2024: "/tro-case-lists/2024/",
         2023: "/tro-case-lists/2023/",
+        2022: "/tro-case-lists/2022/",
     }
 
     def scrape_list(self, page: int = 1) -> list[TROCase]:

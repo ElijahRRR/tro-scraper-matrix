@@ -28,7 +28,7 @@ SCRAPERS = {
 FULL_PAGES = {
     "sellerdefense": 7,      # 7 years (2020-2026)
     "saibeiip": 500,          # 9400+ cases, 471 pages (requires requestId cookie from manual captcha)
-    "worldtro": 1,            # single page, all cases
+    "worldtro": 7,            # 7 years (2020-2026)
     "123tro": 250,            # 4700+ cases, 20/page
     "61tro": 500,             # 9300+ cases, 469 pages
     "qqdip": 140,             # ~2200 articles
