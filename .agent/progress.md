@@ -63,3 +63,39 @@
   - none
 - Next action:
   - Review diff and create a git commit for F-001
+
+### Session: 2026-03-20T03:30:00Z
+- Target item id: F-001
+- Objective: Redefine the task around the real product goal and produce a goal-first ScrapeGraphAI refactor plan
+- Baseline status:
+  - `python3 -m unittest discover -s tests -v` failed because `scrapling` is missing from the current environment
+  - SQLite baseline showed 10775 total rows, 120 obvious corruption rows, and 1036 noncanonical case numbers
+  - High lawsuit-text leakage exists in extracted brand/title fields, especially for `61tro` and `sellerdefense`
+- Work performed:
+  - Recovered the repository's real goal from project files, completion notes, database schema, and export code
+  - Measured current data-quality failures directly from `tro_cases.db`
+  - Inspected the upstream ScrapeGraphAI repository, docs, and graph classes
+  - Replaced the stale `.agent` task scope with a new phased rebuild plan centered on ScrapeGraphAI
+- Verification commands:
+  - `python3 -m unittest discover -s tests -v`
+  - `sqlite3 tro_cases.db "select ... quality stats by source ..."`
+  - `sqlite3 tro_cases.db "select ... corruption and canonicalization stats ..."`
+  - `git clone --depth 1 https://github.com/ScrapeGraphAI/Scrapegraph-ai.git /tmp/Scrapegraph-ai`
+  - `sed -n '1,260p' /tmp/Scrapegraph-ai/scrapegraphai/graphs/smart_scraper_graph.py`
+  - `sed -n '1,240p' /tmp/Scrapegraph-ai/docs/source/scrapers/types.rst`
+- Verification result:
+  - pass for planning objective
+  - confirmed that current outputs are not reliable enough to serve as the refactor baseline
+  - confirmed that ScrapeGraphAI supports schema-driven single-page and multi-page extraction suitable for the rebuild
+- Evidence paths:
+  - .agent/evidence/2026-03-20-goal-and-baseline.md
+- Files changed:
+  - .agent/task.md
+  - .agent/feature_list.json
+  - .agent/handoff.md
+  - .agent/progress.md
+  - .agent/evidence/2026-03-20-goal-and-baseline.md
+- Blockers:
+  - no configured LLM provider key is present in the environment yet for live ScrapeGraphAI execution
+- Next action:
+  - Present the recovered project goal and the phased refactor plan to the user for confirmation before implementing F-002

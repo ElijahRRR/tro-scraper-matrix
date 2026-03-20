@@ -5,9 +5,9 @@
 - Current in-progress item: none
 - Known blockers: none
 - Exact next command or first step for next session:
-  - Review `git show --stat HEAD` and decide whether to extend cleaning aliases or add more parser-specific tests
+  - After user confirms the plan, scaffold the new ScrapeGraphAI-based ingestion package and begin `F-002`
 - Validation still required:
-  - none for F-001; only future enhancement validation if scope expands
+  - F-002 through F-004
 - Notes:
-  - Canonical case-number schema migration has already been applied to `tro_cases.db`
-  - Verification evidence lives under `.agent/evidence/`
+  - The legacy scraper code should not be used as the design basis for the rebuild
+  - Baseline evidence and upstream ScrapeGraphAI notes are captured in `.agent/evidence/2026-03-20-goal-and-baseline.md`

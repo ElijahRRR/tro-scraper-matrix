@@ -2,22 +2,67 @@
   {
     "id": "F-001",
     "priority": "P0",
-    "category": "functional",
-    "description": "Harden canonical case-number dedupe, party cleaning, and batch scraper fault tolerance",
+    "category": "planning",
+    "description": "Define project goal, unified dataset schema, baseline quality gaps, and ScrapeGraphAI-based refactor strategy",
     "steps": [
-      "Baseline current tests and runtime behavior",
-      "Implement normalization and conflict-key changes",
-      "Add resilient scraper error handling",
-      "Verify with automated tests and batch-run evidence"
+      "Recover the repository's real product goal and target outputs",
+      "Measure current data-quality failures and environment gaps",
+      "Map source types to appropriate ScrapeGraphAI graph types",
+      "Produce an implementation-ready refactor plan with evidence"
     ],
     "passes": true,
     "evidence": [
-      ".agent/evidence/unittest.log",
-      ".agent/evidence/main_all_smoke.log",
-      ".agent/evidence/db_counts.txt",
-      ".agent/evidence/db_duplicate_count.txt"
+      ".agent/evidence/2026-03-20-goal-and-baseline.md"
     ],
-    "notes": "Canonical case-number normalization now deduplicates across sources, law firms are normalized through cleaning_engine, and scraper/main failures log errors without aborting the batch run.",
-    "last_verified_at": "2026-03-10T17:12:00Z"
+    "notes": "The local goal is a unified TRO case dataset, not raw page scraping. Baseline evidence shows current outputs are materially unreliable, so the redesign will start from schema and source strategy rather than from legacy scraper code.",
+    "last_verified_at": "2026-03-20T03:30:00Z"
+  },
+  {
+    "id": "F-002",
+    "priority": "P0",
+    "category": "functional",
+    "description": "Implement a new ingestion architecture with source acquisition, ScrapeGraphAI extraction, and canonical case schema",
+    "steps": [
+      "Introduce configuration and source descriptors independent of legacy scrapers",
+      "Define the unified Pydantic case schema and extraction prompts",
+      "Build acquisition and graph-runner layers for HTML and JSON sources",
+      "Persist raw extraction artifacts for verification and retries"
+    ],
+    "passes": false,
+    "evidence": [],
+    "notes": "",
+    "last_verified_at": null
+  },
+  {
+    "id": "F-003",
+    "priority": "P0",
+    "category": "functional",
+    "description": "Rebuild deterministic normalization, merge, and export around canonical case identity",
+    "steps": [
+      "Normalize case numbers, dates, courts, law firms, plaintiffs, and brands",
+      "Merge multi-source records while retaining provenance",
+      "Replace ad-hoc post-processing with testable cleaning rules",
+      "Update export paths to reflect the new canonical model"
+    ],
+    "passes": false,
+    "evidence": [],
+    "notes": "",
+    "last_verified_at": null
+  },
+  {
+    "id": "F-004",
+    "priority": "P0",
+    "category": "verification",
+    "description": "Verify the rebuilt pipeline with tests, sampled live runs, and measurable data-quality checks",
+    "steps": [
+      "Run automated tests for schema extraction, normalization, and merge logic",
+      "Run sampled live ingestion against priority sources",
+      "Compare row quality against baseline corruption metrics",
+      "Confirm export output is usable for downstream analysis"
+    ],
+    "passes": false,
+    "evidence": [],
+    "notes": "",
+    "last_verified_at": null
   }
 ]
