@@ -21,7 +21,7 @@ class SaibeiipScraper(BaseScraper):
     def scrape_list(self, page: int = 1) -> list[TROCase]:
         resp = self.fetch_json(
             self.base_url + self.api_url,
-            params={"page": page, "pageSize": 20},
+            params={"pageNum": page, "pageSize": 20},
         )
         if resp.get("code") != 0:
             self.logger.error("API error: %s", resp.get("msg"))

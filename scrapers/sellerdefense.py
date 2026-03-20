@@ -6,13 +6,11 @@ class SellerDefenseScraper(BaseScraper):
     name = "sellerdefense"
     base_url = "https://sellerdefense.cn"
 
+    # 2021-2023 pages return 404 (confirmed 2026-03-20)
     YEAR_URLS = {
         2026: "/allcase2026/",
         2025: "/allcase2025/",
         2024: "/allcase2024/",
-        2023: "/allcase2023/",
-        2022: "/allcase2022/",
-        2021: "/allcase2021/",
         2020: "/allcase-2020/",
     }
 

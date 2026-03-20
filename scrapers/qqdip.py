@@ -37,9 +37,12 @@ class QqdipScraper(BaseScraper):
                 date_text = date_spans[0].get_text(strip=True).replace("发布日期：", "")
 
             case_number = self._extract_case_from_title(title)
+            if not case_number:
+                self.logger.debug("Skipping non-case article: %s", title[:50])
+                continue
             cases.append(TROCase(
                 source=self.name,
-                case_number=case_number or title[:30],
+                case_number=case_number,
                 title=title,
                 url=detail_url,
                 filing_date=date_text,
