@@ -72,6 +72,9 @@ class TROCase:
     brand: Optional[str] = None
     law_firm: Optional[str] = None
     state: Optional[str] = None
+    case_type: Optional[str] = None  # Trademark / Copyright / Patent
+    trademarks: list = field(default_factory=list)  # ["DUNDER MIFFLIN", "DUNDIE"]
+    product_categories: list = field(default_factory=list)  # ["服装", "手机壳"]
     summary: Optional[str] = None
     extra: dict = field(default_factory=dict)
 
@@ -90,6 +93,9 @@ class TROCase:
         self.brand = normalize_text(self.brand)
         self.law_firm = normalize_law_firm(self.law_firm)
         self.state = normalize_text(self.state)
+        self.case_type = normalize_text(self.case_type)
+        self.trademarks = list(self.trademarks or [])
+        self.product_categories = list(self.product_categories or [])
         self.summary = normalize_text(self.summary)
         self.extra = dict(self.extra or {})
 
