@@ -8,7 +8,7 @@
       "config.py存在并定义PROXY_URL、DB_PATH、IMAGES_DIR",
       ".gitignore包含images/、*.xlsx、*.log"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": 2,
@@ -20,7 +20,7 @@
       "httpx client配置了lthttp隧道代理",
       "新增fetch_html_fragment()方法用于HTMX分页"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": 3,
@@ -32,7 +32,7 @@
       "upsert_image()函数可用",
       "向后兼容旧数据库（自动迁移）"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": 4,
@@ -44,7 +44,7 @@
       "models/case.py TROCase包含product_categories列表字段",
       "案件号标准化覆盖1:26-cv-03075等带区号格式"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": 5,
@@ -56,7 +56,7 @@
       "提取起诉时间、案件号、州、律所、品牌",
       "冒烟测试通过并正确提取5条样例"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": 6,
@@ -68,7 +68,7 @@
       "case_type从natureOfSuit提取",
       "冒烟测试通过并正确提取5条样例"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": 7,
@@ -80,7 +80,7 @@
       "解析日期、案件号、原告、州、律所、品牌、类型",
       "冒烟测试通过并正确提取5条样例"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": 8,
@@ -92,7 +92,7 @@
       "详情页跳过（需登录）",
       "冒烟测试通过并正确提取5条样例"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": 9,
@@ -104,7 +104,7 @@
       "详情页提取原告、律所、案件进程",
       "冒烟测试通过并正确提取5条样例"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": 10,
@@ -116,7 +116,7 @@
       "从正文提取涉案商标名和产品类目",
       "冒烟测试通过并正确提取5条样例"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": 11,
@@ -128,7 +128,7 @@
       "提取涉案知识产权名称、权利类型、原告简介",
       "冒烟测试通过并正确提取5条样例"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": 12,
@@ -140,7 +140,7 @@
       "支持多年份遍历（2022-2026）",
       "冒烟测试通过并正确提取5条样例"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": 13,
@@ -152,7 +152,7 @@
       "品牌别名映射表覆盖30+常见品牌",
       "llm_cleaner.py和run_fast_clean.py已删除"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": 14,
@@ -164,7 +164,7 @@
       "佛罗里达州南区法院→Southern District of Florida / FL",
       "覆盖10+常见法院"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": 15,
@@ -176,7 +176,7 @@
       "自动创建images/{source}/{case_number}/目录结构",
       "写入trademark_images数据库表"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": 16,
@@ -212,7 +212,7 @@
       "列宽自适应",
       "成功导出tro_cases_full.xlsx"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": 19,

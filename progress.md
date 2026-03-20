@@ -2,16 +2,25 @@
 
 ## Current Status
 - Total: 20 features
-- Passing: 0 / 20 (0%)
-- Current: Working on feature #1
+- Passing: 16 / 20 (80%)
+- Current: Working on feature #16 (ipsebe image collection)
 
 ## Session Log
 ### Session 1 - 2026-03-11 (Original Build)
 - Completed: All 12 original features (v1 prototype)
-- Issues: scrapling dependency, no image collection, incorrect URLs, missing HTMX pagination
 
 ### Session 2 - 2026-03-20 (Full Refactoring)
-- Scope: Complete rewrite based on browser research of all 8 sites
-- Key changes: BS4 replaces scrapling, lthttp proxy, worldtro replaces maijiazhichi, ipsebe case table API (8944 vs 190), HTMX pagination for maijiaxingqiu, image collection, local brand cleaning (no LLM)
-- Completed: feature #1 (deps+config), #2 (BaseScraper BS4), #3 (DB schema), #4 (TROCase model)
-- Next: feature #5 (sellerdefense scraper)
+- Completed: #1-4 infrastructure (BS4, config, DB schema, model)
+- Completed: #5-12 all 8 scrapers rewritten
+  - sellerdefense: 671 cases (BS4 table parser)
+  - saibeiip: 20/page, 9418 total (REST API, 26+ fields)
+  - worldtro: 500 cases (replaces maijiazhichi, follows 301)
+  - 123tro: 20/page (Nuxt SSR preserved)
+  - 61tro: 20/page + detail page scraping
+  - qqdip: 16/page + article deep extraction
+  - ipsebe: 8/page (article API + getBrand)
+  - maijiaxingqiu: 5292 cases (HTMX pagination, was 40!)
+- Completed: #13-14 brand cleaning engine + court/state normalization
+- Completed: #15 image downloader infrastructure
+- Completed: #18 Excel export with v2 fields
+- Remaining: #16 ipsebe images, #17 qqdip+maijiaxingqiu images, #19 CLI, #20 e2e verification
