@@ -19,7 +19,14 @@ class SaibeiipScraper(BaseScraper):
     base_url = "https://tro.saibeiip.com"
     api_url = "/api/tro/o-api/v1/troCase/pageList"
 
+    # requestId cookie from manual captcha verification (required for page 11+)
+    REQUEST_ID = "7FDA6F7B7312409D8BE90B676F198B07"
+
     delay = 1.5
+
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.client.cookies.set("requestId", self.REQUEST_ID, domain="tro.saibeiip.com")
 
     def _fetch_page_api(self, page: int, case_no: str = "", case_year: str = "") -> dict:
         """Fetch one API page with given filters."""
@@ -78,86 +85,7 @@ class SaibeiipScraper(BaseScraper):
         items = (resp.get("data") or {}).get("list") or []
         return self._parse_items(items) if items else []
 
-    def _scrape_segment(self, case_no_prefix: str, case_year: str, save: bool) -> int:
-        """Scrape up to 10 pages for a specific caseNo prefix + year filter."""
-        count = 0
-        for page in range(1, 11):
-            resp = self._fetch_page_api(page, case_no=case_no_prefix, case_year=case_year)
-            if resp.get("code") != 0:
-                break
-            items = (resp.get("data") or {}).get("list") or []
-            if not items:
-                break
-            cases = self._parse_items(items)
-            for c in cases:
-                if save:
-                    try:
-                        from db.database import upsert_case
-                        upsert_case(c, db_path=self.db_path)
-                    except Exception:
-                        continue
-                count += 1
-            time.sleep(self.delay)
-        return count
-
-    def run(self, max_pages: int = 1, save: bool = True) -> list[TROCase]:
-        """Override run() to use segmented queries bypassing 10-page limit.
-
-        Strategy: query by year + case number prefix segments.
-        Each segment stays within 10 pages (200 cases).
-        """
-        if max_pages <= 10:
-            # Simple mode for quick tests
-            return super().run(max_pages=max_pages, save=save)
-
-        # Full mode: segmented by year + case_no prefix
-        self.logger.info("Full scrape mode: segmented queries to bypass 10-page limit")
-        total = 0
-        years = ["2026", "2025", "2024", "2023", "2022", "2021"]
-
-        for year in years:
-            # First check total for this year
-            resp = self._fetch_page_api(1, case_year=year)
-            if resp.get("code") != 0:
-                continue
-            year_total = (resp.get("data") or {}).get("total", 0)
-            self.logger.info("Year %s: %d cases total", year, year_total)
-
-            if year_total <= 200:
-                # Fits in 10 pages, scrape directly
-                count = self._scrape_segment("", year, save)
-                total += count
-                self.logger.info("Year %s: scraped %d cases directly", year, count)
-            else:
-                # Need to split by case number prefix
-                # Case numbers are like YY-cv-NNNNN, split by first 2 digits of NNNNN
-                for prefix_num in range(100):
-                    prefix = f"{year[2:]}-cv-{prefix_num:02d}"
-                    resp_check = self._fetch_page_api(1, case_no=prefix, case_year=year)
-                    if resp_check.get("code") != 0:
-                        continue
-                    seg_total = (resp_check.get("data") or {}).get("total", 0)
-                    if seg_total == 0:
-                        continue
-
-                    if seg_total > 200:
-                        # Further split by 3rd digit
-                        for sub in range(10):
-                            sub_prefix = f"{prefix}{sub}"
-                            count = self._scrape_segment(sub_prefix, year, save)
-                            if count > 0:
-                                total += count
-                                self.logger.info("  %s: %d cases", sub_prefix, count)
-                            time.sleep(0.5)
-                    else:
-                        count = self._scrape_segment(prefix, year, save)
-                        if count > 0:
-                            total += count
-                            self.logger.info("  %s: %d cases", prefix, count)
-                    time.sleep(0.5)
-
-        self.logger.info("Total: %d cases from segmented queries", total)
-        return []  # Cases already saved via upsert during scraping
+    # With requestId cookie, standard run() pagination works for all 471 pages
 
 
 if __name__ == "__main__":

@@ -27,7 +27,7 @@ SCRAPERS = {
 # Full-run page limits per scraper (used with --full)
 FULL_PAGES = {
     "sellerdefense": 7,      # 7 years (2020-2026)
-    "saibeiip": 10,           # 200 cases (API limits 10 pages without captcha, segmented mode too slow)
+    "saibeiip": 500,          # 9400+ cases, 471 pages (requires requestId cookie from manual captcha)
     "worldtro": 1,            # single page, all cases
     "123tro": 250,            # 4700+ cases, 20/page
     "61tro": 500,             # 9300+ cases, 469 pages
