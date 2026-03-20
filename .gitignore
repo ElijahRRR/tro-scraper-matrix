@@ -2,3 +2,7 @@
 .venv/
 __pycache__/
 *.pyc
+images/
+*.xlsx
+*.log
+.agent/
