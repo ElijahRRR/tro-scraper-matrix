@@ -9,31 +9,31 @@ class Tro61Scraper(BaseScraper):
 
     def scrape_list(self, page: int = 1) -> list[TROCase]:
         url = f"{self.base_url}/?page={page}" if page > 1 else self.base_url
-        adaptor = self.fetch_page(url)
-        return self._parse_bids(adaptor)
+        soup = self.fetch_page(url)
+        return self._parse_bids(soup)
 
-    def _parse_bids(self, adaptor) -> list[TROCase]:
+    def _parse_bids(self, soup) -> list[TROCase]:
         cases = []
-        bids = adaptor.css(".bid")
+        bids = soup.select(".bid")
         for bid in bids:
-            h4_link = bid.css("h4 a")
-            h5_link = bid.css("h5 a")
-            case_no = h4_link[0].text.strip() if h4_link else ""
-            title = h5_link[0].text.strip() if h5_link else ""
-            href = h4_link[0].attrib.get("href", "") if h4_link else ""
-            detail_url = f"{self.base_url}{href}" if href else ""
+            h4_links = bid.select("h4 a")
+            h5_links = bid.select("h5 a")
+            case_no = h4_links[0].get_text(strip=True) if h4_links else ""
+            title = h5_links[0].get_text(strip=True) if h5_links else ""
+            href = h4_links[0].get("href", "") if h4_links else ""
+            detail_url = f"{self.base_url}{href}" if href and href.startswith("/") else href
 
             date_text = ""
             court = ""
             brand = ""
             law_firm = ""
 
-            p_items = bid.css(".p-item p")
+            p_items = bid.select(".p-item p")
             for p in p_items:
-                span = p.css("span")
-                link = p.css("a")
-                span_text = span[0].text.strip() if span else ""
-                link_text = link[0].text.strip() if link else ""
+                spans = p.select("span")
+                links = p.select("a")
+                span_text = spans[0].get_text(strip=True) if spans else ""
+                link_text = links[0].get_text(strip=True) if links else ""
 
                 if span_text.startswith("日期"):
                     date_text = span_text.replace("日期：", "").strip()
@@ -61,9 +61,63 @@ class Tro61Scraper(BaseScraper):
             ))
         return cases
 
+    def scrape_detail(self, case: TROCase) -> TROCase:
+        """Fetch detail page and enrich the case with additional data."""
+        if not case.url:
+            return case
+        try:
+            soup = self.fetch_page(case.url)
+        except Exception:
+            self.logger.warning("Failed to fetch detail for %s", case.case_number)
+            return case
+
+        # Extract detail fields from the detail page
+        # Detail page typically has structured info sections
+        detail_items = soup.select(".detail-item, .info-item, .p-item p")
+        for item in detail_items:
+            spans = item.select("span")
+            links = item.select("a")
+            label = spans[0].get_text(strip=True) if spans else ""
+            value = links[0].get_text(strip=True) if links else ""
+            if not value and len(spans) > 1:
+                value = spans[1].get_text(strip=True)
+
+            if "案件号" in label or "案号" in label:
+                if value and not case.case_number:
+                    case.case_number = self.extract_case_number(value)
+            elif "日期" in label:
+                if value and not case.filing_date:
+                    case.filing_date = value
+            elif "法院" in label:
+                if value and not case.court:
+                    case.court = value
+            elif "品牌" in label:
+                if value and not case.brand:
+                    case.brand = value
+            elif "律所" in label:
+                if value and not case.law_firm:
+                    case.law_firm = value
+
+        # Try to extract case timeline from detail page
+        timeline_items = soup.select(".timeline-item, .case-timeline li")
+        if timeline_items:
+            timeline = []
+            for ti in timeline_items:
+                text = ti.get_text(strip=True)
+                if text:
+                    timeline.append(text)
+            if timeline:
+                case.extra["timeline"] = timeline
+
+        return case
+
 
 if __name__ == "__main__":
     with Tro61Scraper() as s:
         cases = s.run(max_pages=1, save=False)
         for c in cases[:5]:
             print(f"  {c.filing_date} | {c.case_number} | {c.court} | {c.brand} | {c.law_firm}")
+        # Test detail scraping on first case
+        if cases:
+            detail = s.scrape_detail(cases[0])
+            print(f"\nDetail: {detail.case_number} | extra={detail.extra}")

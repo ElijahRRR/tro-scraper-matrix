@@ -6,7 +6,7 @@ from models.case import TROCase
 class IpsebeScraper(BaseScraper):
     name = "ipsebe"
     base_url = "https://tro.ipsebe.com"
-    api_url = "https://tro.ipsebe.com//api"
+    api_url = "https://tro.ipsebe.com/api"
 
     def scrape_list(self, page: int = 1) -> list[TROCase]:
         resp = self.post_json(
@@ -16,7 +16,11 @@ class IpsebeScraper(BaseScraper):
         if resp.get("code") != 0:
             self.logger.error("API error response: %s", resp)
             return []
-        items = resp["data"]["list"]
+        data = resp.get("data") or {}
+        items = data.get("list") or []
+        if not items:
+            return []
+
         cases = []
         for item in items:
             title = item.get("title", "")
@@ -35,6 +39,30 @@ class IpsebeScraper(BaseScraper):
                 },
             ))
         return cases
+
+    def scrape_detail(self, case: TROCase) -> TROCase:
+        """Enrich case with brand details from getBrand API."""
+        brand = case.brand
+        if not brand:
+            return case
+        try:
+            resp = self.post_json(
+                f"{self.api_url}/TroSearch/getBrand",
+                json_data={"brandName": brand},
+            )
+            if resp.get("code") == 0 and resp.get("data"):
+                brand_data = resp["data"]
+                if isinstance(brand_data, dict):
+                    if brand_data.get("plaintiff") and not case.plaintiff:
+                        case.plaintiff = brand_data["plaintiff"]
+                    if brand_data.get("lawFirm") and not case.law_firm:
+                        case.law_firm = brand_data["lawFirm"]
+                    if brand_data.get("court") and not case.court:
+                        case.court = brand_data["court"]
+                    case.extra["brand_detail"] = brand_data
+        except Exception:
+            self.logger.warning("Failed to fetch brand details for %s", brand)
+        return case
 
     @staticmethod
     def _extract_case_from_title(title: str) -> str:

@@ -9,23 +9,21 @@ class Tro123Scraper(BaseScraper):
     base_url = "https://www.123tro.com"
 
     def scrape_list(self, page: int = 1) -> list[TROCase]:
-        resp = self.client.get(
-            f"{self.base_url}/caseList",
-            params={"pageNo": page, "pageSize": 20},
+        soup = self.fetch_page(
+            f"{self.base_url}/caseList?pageNo={page}&pageSize=20",
         )
-        resp.raise_for_status()
-        return self._parse_nuxt_payload(resp.text)
+        return self._parse_nuxt_payload(soup)
 
-    def _parse_nuxt_payload(self, html: str) -> list[TROCase]:
-        match = re.search(
-            r'<script[^>]*id="__NUXT_DATA__"[^>]*>(.*?)</script>', html, re.DOTALL
-        )
-        if not match:
+    def _parse_nuxt_payload(self, soup) -> list[TROCase]:
+        script_el = soup.select_one('script#__NUXT_DATA__')
+        if not script_el:
             return []
-        arr = json.loads(match.group(1))
+        raw_text = script_el.get_text()
+        if not raw_text:
+            return []
+        arr = json.loads(raw_text)
 
         # Find the lists array index from the page data
-        # Structure: arr[42] = [case_idx1, case_idx2, ...]
         lists_idx = self._find_lists_index(arr)
         if lists_idx is None:
             return []
@@ -47,6 +45,9 @@ class Tro123Scraper(BaseScraper):
                     resolved[key] = idx
 
             case_number = resolved.get("webCaseNumber", "")
+            nature = resolved.get("natureOfSuit", "")
+            case_type = self._nature_to_case_type(nature)
+
             cases.append(TROCase(
                 source=self.name,
                 case_number=self.extract_case_number(case_number) if case_number else case_number,
@@ -58,9 +59,10 @@ class Tro123Scraper(BaseScraper):
                 brand=resolved.get("brandName"),
                 law_firm=resolved.get("lawOfficeShortName") or resolved.get("lawOfficeName"),
                 state=self._court_to_state(resolved.get("courtId", "")),
+                case_type=case_type,
                 extra={
                     "case_number_full": resolved.get("caseNumberFull"),
-                    "nature_of_suit": resolved.get("natureOfSuit"),
+                    "nature_of_suit": nature,
                     "tro123_id": resolved.get("id"),
                 },
             ))
@@ -72,6 +74,19 @@ class Tro123Scraper(BaseScraper):
             if isinstance(item, dict) and "lists" in item:
                 return item["lists"]
         return None
+
+    @staticmethod
+    def _nature_to_case_type(nature: str) -> str | None:
+        if not nature:
+            return None
+        nature_lower = nature.lower()
+        if "trademark" in nature_lower or "商标" in nature:
+            return "Trademark"
+        if "copyright" in nature_lower or "版权" in nature or "著作权" in nature:
+            return "Copyright"
+        if "patent" in nature_lower or "专利" in nature:
+            return "Patent"
+        return nature if nature else None
 
     @staticmethod
     def _court_to_state(court_id: str) -> str:
@@ -90,4 +105,4 @@ if __name__ == "__main__":
     with Tro123Scraper() as s:
         cases = s.run(max_pages=1, save=False)
         for c in cases[:5]:
-            print(f"  {c.filing_date} | {c.case_number} | {c.court} | {c.law_firm} | {c.brand}")
+            print(f"  {c.filing_date} | {c.case_number} | {c.court} | {c.law_firm} | {c.brand} | {c.case_type}")
