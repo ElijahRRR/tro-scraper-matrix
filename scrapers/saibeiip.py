@@ -18,10 +18,12 @@ class SaibeiipScraper(BaseScraper):
     base_url = "https://tro.saibeiip.com"
     api_url = "/api/tro/o-api/v1/troCase/pageList"
 
+    delay = 2.0  # slower to avoid triggering captcha
+
     def scrape_list(self, page: int = 1) -> list[TROCase]:
         resp = self.fetch_json(
             self.base_url + self.api_url,
-            params={"pageNum": page, "pageSize": 20},
+            params={"pageNum": page, "pageSize": 20, "caseNo": "", "caseYear": ""},
         )
         if resp.get("code") != 0:
             self.logger.error("API error: %s", resp.get("msg"))
