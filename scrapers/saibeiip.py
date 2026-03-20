@@ -22,7 +22,7 @@ class SaibeiipScraper(BaseScraper):
     # requestId cookie from manual captcha verification (required for page 11+)
     REQUEST_ID = "7FDA6F7B7312409D8BE90B676F198B07"
 
-    delay = 1.5
+    delay = 3.0  # saibeiip rate-limits at ~60 pages with 1.5s delay
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
@@ -77,13 +77,22 @@ class SaibeiipScraper(BaseScraper):
         return cases
 
     def scrape_list(self, page: int = 1) -> list[TROCase]:
-        """Standard single-page scrape (limited to 10 pages without auth)."""
-        resp = self._fetch_page_api(page)
-        if resp.get("code") != 0:
-            self.logger.error("API error: %s", resp.get("msg"))
+        import time as _time
+        for attempt in range(3):
+            resp = self._fetch_page_api(page)
+            if resp.get("code") == 0:
+                items = (resp.get("data") or {}).get("list") or []
+                return self._parse_items(items) if items else []
+            msg = resp.get("msg", "")
+            if "频繁" in msg or "frequent" in msg.lower():
+                wait = 10 * (attempt + 1)
+                self.logger.warning("Rate limited on page %d, waiting %ds...", page, wait)
+                _time.sleep(wait)
+                continue
+            self.logger.error("API error: %s", msg)
             return []
-        items = (resp.get("data") or {}).get("list") or []
-        return self._parse_items(items) if items else []
+        self.logger.error("Rate limited 3 times on page %d, giving up", page)
+        return []
 
     # With requestId cookie, standard run() pagination works for all 471 pages
 
