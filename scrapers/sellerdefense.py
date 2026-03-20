@@ -1,4 +1,3 @@
-from scrapling.parser import Adaptor
 from scrapers.base import BaseScraper
 from models.case import TROCase
 
@@ -18,36 +17,35 @@ class SellerDefenseScraper(BaseScraper):
     }
 
     def scrape_list(self, page: int = 1) -> list[TROCase]:
-        # page param maps to year: 1=2026, 2=2025, etc.
         years = sorted(self.YEAR_URLS.keys(), reverse=True)
         if page < 1 or page > len(years):
             return []
         year = years[page - 1]
         url = self.base_url + self.YEAR_URLS[year]
-        adaptor = self.fetch_page(url)
-        return self._parse_table(adaptor, year)
+        soup = self.fetch_page(url)
+        return self._parse_table(soup, year)
 
-    def _parse_table(self, adaptor: Adaptor, year: int) -> list[TROCase]:
+    def _parse_table(self, soup, year: int) -> list[TROCase]:
         cases = []
-        rows = adaptor.css("table.wp-block-table tr")
+        rows = soup.select("table tr")
         for row in rows:
-            cells = row.css("td")
+            cells = row.select("td")
             if len(cells) < 5:
                 continue
-            date_text = cells[0].text.strip()
+            date_text = cells[0].get_text(strip=True)
             if date_text in ("起诉时间", ""):
                 continue
-            case_num = cells[1].text.strip()
-            state = cells[2].text.strip()
-            law_firm = cells[3].text.strip()
-            brand_el = cells[4]
-            link_el = brand_el.css("a")
-            detail_url = ""
+            case_num = cells[1].get_text(strip=True)
+            state = cells[2].get_text(strip=True)
+            law_firm = cells[3].get_text(strip=True)
+            brand_cell = cells[4]
+            link_el = brand_cell.select_one("a")
             if link_el:
-                detail_url = link_el[0].attrib.get("href", "")
-                brand = link_el[0].text.strip() or brand_el.text.strip()
+                detail_url = link_el.get("href", "")
+                brand = link_el.get_text(strip=True) or brand_cell.get_text(strip=True)
             else:
-                brand = brand_el.text.strip()
+                detail_url = ""
+                brand = brand_cell.get_text(strip=True)
 
             case_number = self.extract_case_number(case_num) if case_num else case_num
             cases.append(TROCase(
@@ -59,11 +57,14 @@ class SellerDefenseScraper(BaseScraper):
                 state=state,
                 law_firm=law_firm,
                 brand=brand,
+                case_type="Trademark",
             ))
         return cases
 
 
 if __name__ == "__main__":
+    import logging
+    logging.basicConfig(level=logging.INFO)
     with SellerDefenseScraper() as s:
         cases = s.run(max_pages=1, save=False)
         for c in cases[:5]:
