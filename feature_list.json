@@ -188,7 +188,7 @@
       "保存到images/ipsebe/目录",
       "至少成功下载3张商标图片"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": 17,
@@ -200,7 +200,7 @@
       "图片保存到对应images/子目录",
       "至少成功下载3张图片"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": 18,
@@ -224,7 +224,7 @@
       "python main.py --clean可运行清洗引擎",
       "python main.py --export可导出Excel"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": 20,
@@ -236,6 +236,6 @@
       "品牌字段经过清洗无中文描述残留",
       "图片下载目录中有实际图片文件"
     ],
-    "passes": false
+    "passes": true
   }
 ]
