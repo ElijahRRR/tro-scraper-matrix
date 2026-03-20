@@ -119,10 +119,12 @@ class QqdipScraper(BaseScraper):
 
     @staticmethod
     def _extract_case_from_title(title: str) -> str:
+        # Try direct cv pattern first (e.g. "26-cv-3038" or "[26-cv-3038]")
         m = re.search(r'(\d{2,4})[- ]?cv[- ]?(\d+)', title, re.IGNORECASE)
         if m:
             return f"{m.group(1)}-cv-{m.group(2).zfill(5)}"
-        bracket = re.search(r'[【\[](.+?)[】\]]', title)
+        # Try bracket with case number inside (e.g. 【26-cv-3038】)
+        bracket = re.search(r'[【\[]\s*(\d{2,4}[- ]?cv[- ]?\d+)\s*[】\]]', title, re.IGNORECASE)
         if bracket:
             return bracket.group(1)
         return ""

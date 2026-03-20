@@ -45,7 +45,10 @@ class SellerDefenseScraper(BaseScraper):
                 detail_url = ""
                 brand = brand_cell.get_text(strip=True)
 
-            case_number = self.extract_case_number(case_num) if case_num else case_num
+            case_number = self.extract_case_number(case_num) if case_num else ""
+            if not case_number or not any(c.isdigit() for c in case_number):
+                self.logger.debug("Skipping row with invalid case number: %s", case_num)
+                continue
             cases.append(TROCase(
                 source=self.name,
                 case_number=case_number,
