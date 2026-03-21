@@ -120,14 +120,14 @@ def _run_clean():
             if row["plaintiff"]:
                 brand = row["plaintiff"]
             elif row["title"]:
-                # Try to extract a meaningful name from title
                 title = row["title"]
-                # Remove case patterns like "xxx V. The Partnerships..."
-                brand_from_title = re.sub(
-                    r'\s+V\.?\s+.*$', '', title, flags=re.IGNORECASE
-                ).strip()
-                if brand_from_title and len(brand_from_title) >= 2:
-                    brand = brand_from_title
+                # Skip if title looks like a case number
+                if not re.match(r'^\d{4}-cv-\d+$', title) and not re.match(r'^\d{2}-cv-\d+$', title):
+                    brand_from_title = re.sub(
+                        r'\s+V\.?\s+.*$', '', title, flags=re.IGNORECASE
+                    ).strip()
+                    if brand_from_title and len(brand_from_title) >= 2:
+                        brand = brand_from_title
 
         new_brand = normalize_brand(brand)
         new_court = normalize_court(row["court"])
