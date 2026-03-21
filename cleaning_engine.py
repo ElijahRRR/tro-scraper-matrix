@@ -119,6 +119,7 @@ _CHINESE_PREFIX_RE = re.compile(
 )
 
 _BRAND_ALIASES = {
+    # --- Standard aliases ---
     "nbcuniversalmediallc": "NBCUniversal",
     "casiocomputercoltd": "Casio",
     "casio": "Casio",
@@ -153,11 +154,54 @@ _BRAND_ALIASES = {
     "yeti": "YETI",
     "crocs": "Crocs",
     "crocsinc": "Crocs",
+    # --- Chinese-only brand name mappings ---
+    "大众集团系列": "Volkswagen Group",
+    "小猪佩奇和蒙面睡衣侠": "Peppa Pig & PJ Masks",
+    "不爽猫": "Grumpy Cat",
+    "李维斯": "Levi's",
+    "博柏利": "Burberry",
+    "施华洛世奇": "Swarovski",
+    "汪汪队立大功": "PAW Patrol",
+    "匡威": "Converse",
+    "美国通用汽车": "General Motors",
+    "匿名起诉": "Anonymous Plaintiff",
+    "现代汽车": "Hyundai",
+    # --- Mixed Chinese+English cleanup ---
+    "通用汽车别克雪弗兰凯迪拉克gmc等": "General Motors",
+    "美国通用汽车别克凯迪拉克雪弗兰gmc等": "General Motors",
+    "小黄人速度与激情et外星人大白鲨": "NBCUniversal (Minions/F&F/E.T./Jaws)",
+    "美国职业体育联盟nbanlbnhlnfl": "NBA/MLB/NHL/NFL",
+    "美国职业体育联盟nbamlbnhlnfl": "NBA/MLB/NHL/NFL",
+    "bigfoot4x4inc大脚怪车": "Bigfoot 4X4",
+    "花生漫画peanuts史努比snoopy": "Peanuts/Snoopy",
+    "raybanoakleycosta雷朋欧克利咖世家": "Ray-Ban/Oakley/Costa",
+    "雷朋欧克利raybanoakley": "Ray-Ban/Oakley",
+    "thenewyorker杂志": "The New Yorker",
+    "马克雅可布marcjacobs": "Marc Jacobs",
+    "戴森dyson电池专利": "Dyson",
+    "macmiller迈克米勒": "Mac Miller",
+    "deckersoutdoorcorporation戴克斯户外": "Deckers (UGG)",
+    "despicableme神偷奶爸等环球电影": "NBCUniversal (Despicable Me)",
+    "小黄人速度与激情et外星人大白鲨": "NBCUniversal",
+    "怪物史莱克魔发精灵驯龙高手功夫熊猫": "DreamWorks",
+    "markmarko陶瓷": "Mark Marko",
+    "说唱歌手艾斯库伯icecube": "Ice Cube",
+    "bebrick积木熊": "BE@RBRICK",
+    "milipopmrtreup商标": "MILIPOP/MRTREUP",
+    "轻型钢头劳保鞋zhihuawu": "Zhihua Wu",
+    "涅槃乐队": "Nirvana",
+    "玛莎和熊": "Masha and the Bear",
+    "戴森": "Dyson",
+    "托特纳姆热刺足球俱乐部": "Tottenham Hotspur",
+    "环球音乐集团": "Universal Music Group",
+    "比基尼版权": "Bikini Copyright",
+    "匿名专利": "Anonymous Patent",
+    "匿名版权": "Anonymous Copyright",
 }
 
 
 def normalize_brand(value: Optional[str]) -> Optional[str]:
-    """Clean brand name using local rules (no LLM)."""
+    """Clean brand name to show original (English) brand name only."""
     text = normalize_text(value)
     if not text:
         return None
@@ -175,22 +219,52 @@ def normalize_brand(value: Optional[str]) -> Optional[str]:
     # Remove corporate suffixes
     cleaned = _CORPORATE_SUFFIXES_RE.sub("", cleaned).strip()
 
-    # If brand has "English BrandName 中文描述", keep only English part
+    # Remove 《》 book title marks
+    cleaned = re.sub(r'[《》]', '', cleaned).strip()
+
+    # Extract English brand name from mixed text
+    # Pattern 1: "English 中文描述" -> keep English
     m = _CHINESE_SUFFIX_RE.match(cleaned)
     if m:
         english_part = m.group(1).strip()
         if len(english_part) >= 2:
             cleaned = english_part
     else:
-        # If brand has "中文描述 English BrandName", keep only English part
+        # Pattern 2: "中文描述 English" -> keep English
         m2 = _CHINESE_PREFIX_RE.match(cleaned)
         if m2:
             english_part = m2.group(1).strip()
             if len(english_part) >= 2:
                 cleaned = english_part
+        else:
+            # Pattern 3: "中文 English 中文" -> extract English
+            m3 = re.search(r'[\u4e00-\u9fff]\s+([A-Za-z][A-Za-z0-9\s&\.\-\']{2,}?)\s*[\u4e00-\u9fff]', cleaned)
+            if m3:
+                cleaned = m3.group(1).strip()
+            else:
+                # Pattern 4: "English/中文" or "中文/English" with separator
+                m4 = re.match(r'^(.+?)\s*[/,，、]\s*(.+)$', cleaned)
+                if m4:
+                    part1, part2 = m4.group(1).strip(), m4.group(2).strip()
+                    has_en1 = bool(re.search(r'[A-Za-z]', part1))
+                    has_en2 = bool(re.search(r'[A-Za-z]', part2))
+                    has_cn1 = bool(re.search(r'[\u4e00-\u9fff]', part1))
+                    has_cn2 = bool(re.search(r'[\u4e00-\u9fff]', part2))
+                    # Prefer the English-only part
+                    if has_en1 and not has_cn1:
+                        cleaned = part1
+                    elif has_en2 and not has_cn2:
+                        cleaned = part2
 
-    # Final trim
-    cleaned = cleaned.strip(" ,.-")
+    # Final: remove remaining Chinese chars if English exists
+    if re.search(r'[A-Za-z]', cleaned) and re.search(r'[\u4e00-\u9fff]', cleaned):
+        # Has both English and Chinese - strip Chinese
+        english_only = re.sub(r'[\u4e00-\u9fff\u3000-\u303f\uff00-\uffef]+', ' ', cleaned).strip()
+        if len(english_only) >= 2:
+            cleaned = english_only
+
+    # Cleanup
+    cleaned = re.sub(r'\s+', ' ', cleaned).strip(" ,.-/、")
     return cleaned or text
 
 

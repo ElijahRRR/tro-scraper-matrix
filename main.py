@@ -102,17 +102,34 @@ def main():
 
 def _run_clean():
     """Run brand cleaning on all existing DB records."""
-    import sqlite3
+    import sqlite3, re
     from config import DB_PATH
     from cleaning_engine import normalize_brand, normalize_court, normalize_state
 
     print("Running cleaning engine on existing DB...")
     conn = sqlite3.connect(str(DB_PATH))
     conn.row_factory = sqlite3.Row
-    rows = conn.execute("SELECT id, brand, court, state FROM tro_cases").fetchall()
+    rows = conn.execute("SELECT id, brand, plaintiff, title, court, state FROM tro_cases").fetchall()
     updated = 0
     for row in rows:
-        new_brand = normalize_brand(row["brand"])
+        brand = row["brand"]
+
+        # Fill empty brand from plaintiff or title
+        if not brand or brand.strip() == "":
+            # Try plaintiff as brand
+            if row["plaintiff"]:
+                brand = row["plaintiff"]
+            elif row["title"]:
+                # Try to extract a meaningful name from title
+                title = row["title"]
+                # Remove case patterns like "xxx V. The Partnerships..."
+                brand_from_title = re.sub(
+                    r'\s+V\.?\s+.*$', '', title, flags=re.IGNORECASE
+                ).strip()
+                if brand_from_title and len(brand_from_title) >= 2:
+                    brand = brand_from_title
+
+        new_brand = normalize_brand(brand)
         new_court = normalize_court(row["court"])
         new_state = normalize_state(row["state"], court=row["court"])
         if new_brand != row["brand"] or new_court != row["court"] or new_state != row["state"]:
