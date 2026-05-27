@@ -6,6 +6,22 @@ from typing import Optional
 
 from cleaning_engine import normalize_law_firm, normalize_plaintiff, normalize_text
 
+# Date normalization: convert MM/DD/YYYY → YYYY-MM-DD
+_DATE_MDY_RE = re.compile(r"^(\d{1,2})/(\d{1,2})/(\d{4})$")
+
+
+def normalize_date(value: Optional[str]) -> Optional[str]:
+    """Normalize date string to YYYY-MM-DD format."""
+    if not value:
+        return value
+    text = value.strip()
+    m = _DATE_MDY_RE.match(text)
+    if m:
+        month, day, year = m.groups()
+        return f"{year}-{int(month):02d}-{int(day):02d}"
+    return text
+
+
 _CASE_NUMBER_RE = re.compile(
     r"(?:\b\d{1,2}\s*:\s*)?(?P<year>\d{2,4})\s*[-_/ ]?\s*c\s*\.?\s*v\s*\.?\s*[-_/ ]?\s*(?P<sequence>\d{1,6})\b",
     re.IGNORECASE,
@@ -62,7 +78,7 @@ def normalize_case_number(
 
 @dataclass
 class TROCase:
-    source: str  # site name e.g. "sellerdefense"
+    source: str  # site name e.g. "61tro"
     case_number: str  # e.g. "2024-cv-12345"
     title: str
     url: str
@@ -73,6 +89,14 @@ class TROCase:
     law_firm: Optional[str] = None
     state: Optional[str] = None
     case_type: Optional[str] = None  # Trademark / Copyright / Patent
+    plaintiff_cn: Optional[str] = None  # Chinese name of plaintiff
+    brand_title: Optional[str] = None  # Brand display title
+    law_firm_abbr: Optional[str] = None  # Law firm abbreviation
+    lawyer: Optional[str] = None  # Attorney name
+    description: Optional[str] = None  # e.g. "Defendant"
+    judge: Optional[str] = None
+    cause: Optional[str] = None  # e.g. "Trademark Infringement"
+    date_hit: Optional[str] = None  # Date case was flagged/hit
     trademarks: list = field(default_factory=list)  # ["DUNDER MIFFLIN", "DUNDIE"]
     product_categories: list = field(default_factory=list)  # ["服装", "手机壳"]
     summary: Optional[str] = None
@@ -87,13 +111,21 @@ class TROCase:
         )
         self.title = normalize_text(self.title) or self.case_number or "Untitled TRO Case"
         self.url = normalize_text(self.url) or ""
-        self.filing_date = normalize_text(self.filing_date)
+        self.filing_date = normalize_date(normalize_text(self.filing_date))
         self.court = normalize_text(self.court)
         self.plaintiff = normalize_plaintiff(self.plaintiff)
         self.brand = normalize_text(self.brand)
         self.law_firm = normalize_law_firm(self.law_firm)
         self.state = normalize_text(self.state)
         self.case_type = normalize_text(self.case_type)
+        self.plaintiff_cn = normalize_text(self.plaintiff_cn)
+        self.brand_title = normalize_text(self.brand_title)
+        self.law_firm_abbr = normalize_text(self.law_firm_abbr)
+        self.lawyer = normalize_text(self.lawyer)
+        self.description = normalize_text(self.description)
+        self.judge = normalize_text(self.judge)
+        self.cause = normalize_text(self.cause)
+        self.date_hit = normalize_text(self.date_hit)
         self.trademarks = list(self.trademarks or [])
         self.product_categories = list(self.product_categories or [])
         self.summary = normalize_text(self.summary)

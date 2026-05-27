@@ -72,7 +72,7 @@ class WorldtroScraper(BaseScraper):
             cases.append(TROCase(
                 source=self.name,
                 case_number=case_number,
-                title=plaintiff or brand or case_no,
+                title=case_no,
                 url=detail_url,
                 filing_date=date_text,
                 state=state,

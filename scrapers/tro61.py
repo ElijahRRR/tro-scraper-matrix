@@ -71,41 +71,51 @@ class Tro61Scraper(BaseScraper):
             self.logger.warning("Failed to fetch detail for %s", case.case_number)
             return case
 
-        # Extract detail fields from the detail page
-        # Detail page typically has structured info sections
-        detail_items = soup.select(".detail-item, .info-item, .p-item p")
+        # Extract detail fields from .post-item p > span
+        detail_items = soup.select(".post-item p")
         for item in detail_items:
             spans = item.select("span")
-            links = item.select("a")
-            label = spans[0].get_text(strip=True) if spans else ""
-            value = links[0].get_text(strip=True) if links else ""
-            if not value and len(spans) > 1:
-                value = spans[1].get_text(strip=True)
+            if not spans:
+                continue
+            span = spans[0]
+            label = span.get_text(strip=True)
+            link = span.select_one("a")
+            value = link.get_text(strip=True) if link else ""
 
-            if "案件号" in label or "案号" in label:
-                if value and not case.case_number:
-                    case.case_number = self.extract_case_number(value)
-            elif "日期" in label:
-                if value and not case.filing_date:
-                    case.filing_date = value
+            if "日期" in label:
+                date_val = label.replace("日期：", "").replace("日期:", "").strip()
+                if date_val and not case.filing_date:
+                    case.filing_date = date_val
             elif "法院" in label:
                 if value and not case.court:
                     case.court = value
             elif "品牌" in label:
                 if value and not case.brand:
-                    case.brand = value
+                    case.brand = re.sub(r'\s+', ' ', value).strip()
             elif "律所" in label:
                 if value and not case.law_firm:
-                    case.law_firm = value
+                    law_firm = re.sub(r'\s+', ' ', value).strip()
+                    if law_firm != "暂无数据":
+                        case.law_firm = law_firm
 
-        # Try to extract case timeline from detail page
-        timeline_items = soup.select(".timeline-item, .case-timeline li")
+        # Extract case timeline from .layui-timeline-item
+        timeline_items = soup.select(".layui-timeline-item")
         if timeline_items:
             timeline = []
             for ti in timeline_items:
-                text = ti.get_text(strip=True)
-                if text:
-                    timeline.append(text)
+                date_el = ti.select_one(".layui-timeline-title")
+                date_str = date_el.get_text(strip=True) if date_el else ""
+                events = []
+                for vt in ti.select(".v-text"):
+                    # Remove translation links before extracting text
+                    for cn in vt.select("a.cn"):
+                        cn.decompose()
+                    text = vt.get_text(strip=True)
+                    if text:
+                        events.append(text)
+                entry = f"{date_str}: {', '.join(events)}" if events else date_str
+                if entry:
+                    timeline.append(entry)
             if timeline:
                 case.extra["timeline"] = timeline
 

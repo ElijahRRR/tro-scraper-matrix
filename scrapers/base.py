@@ -116,13 +116,14 @@ class BaseScraper(ABC):
         """Optional: enrich a case with detail page data. Default: no-op."""
         return case
 
-    def run(self, max_pages: int = 1, save: bool = True) -> list[TROCase]:
+    def run(self, max_pages: int = 1, save: bool = True, start_page: int = 1) -> list[TROCase]:
         all_cases = []
         consecutive_failures = 0
         consecutive_empty = 0
         last_page_fingerprint = None
 
-        for p in range(1, max_pages + 1):
+        end_page = start_page + max_pages
+        for p in range(start_page, end_page):
             self.logger.info("Scraping page %s", p)
             try:
                 cases = self.scrape_list(page=p)

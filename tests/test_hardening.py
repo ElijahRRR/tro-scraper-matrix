@@ -47,7 +47,7 @@ class DatabaseHardeningTests(unittest.TestCase):
 
         upsert_case(
             TROCase(
-                source="sellerdefense",
+                source="61tro",
                 case_number="26-cv-2454",
                 title="Short title",
                 url="https://example.com/a",
@@ -58,7 +58,7 @@ class DatabaseHardeningTests(unittest.TestCase):
         )
         upsert_case(
             TROCase(
-                source="maijiaxingqiu",
+                source="worldtro",
                 case_number="2026 cv 02454",
                 title="Longer and richer descriptive title",
                 url="https://example.com/detail/2454",
@@ -78,7 +78,7 @@ class DatabaseHardeningTests(unittest.TestCase):
 
         extra = json.loads(row["extra"])
         self.assertEqual(extra["origin"], "second")
-        self.assertEqual(extra["sources"], ["sellerdefense", "maijiaxingqiu"])
+        self.assertEqual(extra["sources"], ["61tro", "worldtro"])
 
     def test_init_db_migrates_legacy_composite_uniqueness(self):
         conn = sqlite3.connect(self.db_path)
@@ -109,7 +109,7 @@ class DatabaseHardeningTests(unittest.TestCase):
             VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
             (
-                "sellerdefense",
+                "61tro",
                 "26-cv-2454",
                 "Short title",
                 "https://example.com/a",
@@ -124,7 +124,7 @@ class DatabaseHardeningTests(unittest.TestCase):
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
-                "maijiaxingqiu",
+                "worldtro",
                 "2026-cv-02454",
                 "Longer and richer descriptive title",
                 "https://example.com/detail/2454",
@@ -143,7 +143,7 @@ class DatabaseHardeningTests(unittest.TestCase):
         row = query_cases(limit=1, db_path=self.db_path)[0]
         self.assertEqual(row["case_number"], "2026-cv-02454")
         self.assertEqual(row["law_firm"], "GBC")
-        self.assertEqual(json.loads(row["extra"])["sources"], ["sellerdefense", "maijiaxingqiu"])
+        self.assertEqual(json.loads(row["extra"])["sources"], ["61tro", "worldtro"])
 
 
 class ScraperResilienceTests(unittest.TestCase):

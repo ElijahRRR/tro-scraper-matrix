@@ -6,3 +6,7 @@ images/
 *.xlsx
 *.log
 .agent/
+.DS_Store
+.env
+*.last_page
+本地数据备份/

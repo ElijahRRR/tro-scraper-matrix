@@ -1,6 +1,14 @@
 """Centralized configuration for TRO Scraper Matrix."""
 
+import os
 from pathlib import Path
+
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv(Path(__file__).parent / ".env")
+except ImportError:
+    pass
 
 # --- Paths ---
 BASE_DIR = Path(__file__).parent
@@ -8,7 +16,8 @@ DB_PATH = BASE_DIR / "tro_cases.db"
 IMAGES_DIR = BASE_DIR / "images"
 
 # --- Proxy (lthttp tunnel, per-request IP rotation) ---
-PROXY_URL = "http://yH9d1ep7SO:Xvh6zjb8Ym@tunnel.proxy.lthttp.com:9001"
+# Set PROXY_URL in .env (see .env.example). Leave unset to disable proxy.
+PROXY_URL = os.getenv("PROXY_URL", "")
 
 # --- HTTP defaults ---
 DEFAULT_HEADERS = {
